@@ -1,0 +1,4 @@
+---
+type: "git"
+uri: "https://github.com/jakartaee/jsonb-api"
+path: "/api"
