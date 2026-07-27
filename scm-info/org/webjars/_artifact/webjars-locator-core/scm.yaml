@@ -1,0 +1,6 @@
+---
+type: "git"
+uri: "https://github.com/webjars/webjars-locator-core.git"
+tagMapping:
+  - pattern: (.*)
+    tag: webjars-locator-core-$1

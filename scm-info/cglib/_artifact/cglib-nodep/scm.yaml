@@ -1,0 +1,6 @@
+---
+type: "git"
+uri: "https://github.com/cglib/cglib.git"
+tagMapping:
+  - pattern: (\d+)\.(\d+)
+    tag: RELEASE_$1_$2

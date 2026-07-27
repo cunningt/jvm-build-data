@@ -1,0 +1,6 @@
+---
+type: "git"
+uri: "https://github.com/codehaus/jsr166-mirror.git"
+tagMapping:
+  - pattern: 1.7.0
+    tag: 6c9ef5fdfa5bb5c743787a9173dbffbd667cb309
