@@ -1,0 +1,6 @@
+---
+type: "git"
+uri: "https://github.com/apache/derby.git"
+tagMapping:
+  - pattern: 10.15.2.0
+    tag: 4805e3b8a32a67e7ebbe9e1bf0655d8f6d7ea6f2

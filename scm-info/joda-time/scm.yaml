@@ -2,5 +2,7 @@
 type: "git"
 uri: "https://github.com/JodaOrg/joda-time.git"
 tagMapping:
+  - pattern: 1.6
+    tag: v1.6.0
   - pattern: (\d+)\.(\d+)
     tag: v$1.$2

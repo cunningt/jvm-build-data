@@ -1,0 +1,6 @@
+---
+type: "git"
+uri: "https://github.com/synchronoss/nio-multipart.git"
+tagMapping:
+  - pattern: 1.1.0
+    tag: 93c683bf1df1287b474daff12be9846b432a683a

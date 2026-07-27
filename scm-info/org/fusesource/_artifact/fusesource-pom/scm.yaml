@@ -1,0 +1,6 @@
+---
+type: "git"
+uri: "https://github.com/fusesource/mvnplugins.git"
+tagMapping:
+  - pattern: (\d+)\.(\d+)
+    tag: mvnplugins-$1.$2

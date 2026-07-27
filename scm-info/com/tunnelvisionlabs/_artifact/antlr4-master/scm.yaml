@@ -1,0 +1,6 @@
+---
+type: "git"
+uri: "https://github.com/tunnelvisionlabs/antlr4.git"
+tagMapping:
+  - pattern: 4.9.0
+    tag: 4.9.0-opt

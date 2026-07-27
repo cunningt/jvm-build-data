@@ -1,0 +1,6 @@
+---
+type: "git"
+uri: "https://github.com/apache/xalan-java.git"
+tagMapping:
+  - pattern: (\d+)\.(\d+)\.(\d+)
+    tag: xalan-j_$1_$2_$3
