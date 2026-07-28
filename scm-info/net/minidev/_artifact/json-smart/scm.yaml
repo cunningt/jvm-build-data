@@ -1,4 +1,6 @@
 ---
 type: "git"
 uri: "https://github.com/netplex/json-smart-v2"
-path: "json-smart"
+tagMapping:
+  - pattern: 2.3
+    tag: 64d8a2f4efa338749203f085961bc5ee3b63a02f
