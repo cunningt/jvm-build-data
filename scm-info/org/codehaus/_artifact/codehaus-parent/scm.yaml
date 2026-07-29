@@ -1,0 +1,8 @@
+---
+type: "git"
+uri: "https://github.com/sonatype/oss-parents"
+tagMapping:
+  - pattern: (\d+)
+    tag: codehaus-parent-$1
+  - pattern: 4
+    tag: oss-parent-7
