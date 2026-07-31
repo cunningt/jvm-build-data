@@ -1,0 +1,6 @@
+---
+type: "git"
+uri: "https://github.com/spring-projects/spring-data-couchbase"
+tagMapping:
+  - pattern: (\d+)\.(\d+)\.(\d+)\.RELEASE
+    tag: $1.$2.$3.RELEASE
