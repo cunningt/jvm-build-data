@@ -1,0 +1,6 @@
+---
+type: "git"
+uri: "https://github.com/couchbase/couchbase-jvm-clients"
+tagMapping:
+  - pattern: (\d+)\.(\d+)\.(\d+)
+    tag: java-client-$1.$2.$3
