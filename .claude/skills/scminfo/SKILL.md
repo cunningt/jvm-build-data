@@ -100,18 +100,25 @@ If the entry has **no tagMapping**, check whether a tag matching the bare versio
 git ls-remote --tags {uri} {version}
 ```
 
+**If the tag is NOT found in the primary repo and the entry has `legacyRepos`:**
+
+Before reporting failure, check each legacy repo in order. For each legacy repo, apply its `tagMapping` (or try the bare version if it has none) and verify with `git ls-remote --tags {legacyUri} {candidateTag}`. If the tag is found in a legacy repo, report that:
+> "Version `{version}` resolves to tag `{resolvedTag}` in legacy repo `{legacyUri}` (not the primary repo). The entry is valid — the build system checks legacy repos automatically."
+
+This is expected behavior for older versions that predate a repo move.
+
 ### 3c. Report the validation result
 
 Based on what you found, report one of these outcomes:
 
-- **All good**: The URI is accessible and (if version was provided) the tag resolves correctly.
+- **All good**: The URI is accessible and (if version was provided) the tag resolves correctly (in the primary repo or a legacy repo).
   > "The existing entry is valid. URI `{uri}` is accessible and version `{version}` resolves to tag `{resolvedTag}`. No changes needed."
   
   Stop here unless the user wants to make changes.
 
 - **URI broken**: The repository is inaccessible. Proceed to Step 4 (Discovery) or ask user for the corrected URI.
 
-- **Tag does not resolve**: The entry exists and the URI is valid, but no tagMapping pattern produces a tag that exists in the repository for this version. Tell the user:
+- **Tag does not resolve**: The entry exists and the URI is valid, but no tagMapping pattern produces a tag that exists in the repository (or any legacy repos) for this version. Tell the user:
   > "The entry at `{path}` has a valid URI, but the tagMapping does not cover version `{version}`."
   
   Then run `git ls-remote --tags {uri}` and search the output for tags containing the version string. Show matching tags to the user and suggest appropriate tagMapping additions. Proceed to Step 5 to update the entry.
@@ -188,6 +195,11 @@ Show what you found:
 - Where it came from (POM SCM metadata from which repo, or web search)
 - The raw SCM fields from the POM if available
 - If there was a pre-existing entry that is being replaced, remind the user what the old URI was
+
+**Detect repo moves:** If discovery finds a different repo URI than the existing entry's `uri`, this likely means the project has moved. In this case:
+- Tell the user: "The existing entry points to `{oldUri}`, but the current repository appears to be `{newUri}`. This project may have moved repositories."
+- Suggest using `legacyRepos` to track both: the new URI becomes the primary `uri`, and the old URI moves to `legacyRepos` (preserving any existing tagMapping it had).
+- If the existing entry already has `legacyRepos`, the old primary URI should be added to the existing list.
 
 Ask the user to confirm the URI or provide a different one.
 
@@ -266,6 +278,24 @@ Search for tags containing the version string. Show the user matching tags.
 
   If the user provides a commit SHA, use it as an exact version pin as shown above.
 
+#### Multiple repositories for the same project
+
+During discovery (or when POM SCM metadata across different versions points to different repos), you may find that a project has moved repositories. Common signals:
+
+- An older version's POM has a different `<scm><url>` than a newer version
+- The existing entry's URI works for some versions but not others
+- A GitHub repo has a notice like "This repo has been archived" or "Moved to {new-location}"
+- Web search reveals a project migration announcement
+
+When this happens:
+1. Identify which repo is **current** (the one with the latest releases) — this becomes the primary `uri`
+2. The previous repo(s) become `legacyRepos` entries
+3. Determine the tag mapping for each repo independently (they may use different tag conventions)
+4. Verify that older versions resolve in the legacy repos and newer versions in the primary repo
+
+Present this to the user:
+> "This project appears to have moved from `{oldUri}` to `{newUri}`. I recommend creating an entry with `{newUri}` as the primary repo and `{oldUri}` in `legacyRepos`. Older versions (e.g., `{oldVersion}`) resolve in the old repo, and newer versions (e.g., `{newVersion}`) resolve in the new repo."
+
 #### For GA (no version):
 
 Run `git ls-remote --tags {uri}` and show a sample of tags to reveal the naming convention.
@@ -294,7 +324,7 @@ No tag mapping is typically needed. Optionally show tags so the user can assess 
   - Adding new tagMapping patterns to cover additional versions (append to the existing tagMapping list)
   - Adding a literal version-to-tag or version-to-SHA pin for a specific version
   - Changing the URI (e.g., repo has moved)
-  - Adding `legacyRepos` when a URI changes (move the old URI to `legacyRepos`)
+  - Adding `legacyRepos` when a project has moved repos — move the old primary `uri` (along with its `type` and `tagMapping`) into the `legacyRepos` list, and set the new repo as the primary `uri`. If the entry already has `legacyRepos`, append the old primary to the existing list rather than replacing it.
 
 ### Construct the YAML content
 
@@ -319,7 +349,12 @@ path: "{subdirectory}"
 legacyRepos:
   - type: "git"
     uri: "{old_uri}"
+    tagMapping:
+      - pattern: {old_pattern}
+        tag: {old_tag_template}
 ```
+
+Each legacy repo entry has its own `type`, `uri`, and optional `tagMapping`. The build system checks legacy repos when a version's tag is not found in the primary repository, so older versions that predate a repo move will still resolve correctly.
 
 When updating an existing entry to add tagMapping patterns, preserve all existing patterns and append the new ones.
 
