@@ -25,6 +25,7 @@ Each `scm.yaml` file contains:
 - `type` — the SCM type (typically `"git"`)
 - `uri` — the repository URL
 - `tagMapping` (optional) — maps artifact versions to git tags when the tag format doesn't match the version string exactly
+- `legacyRepos` (optional) — list of previous repositories for projects that have moved between repos
 
 ### Simple entry (no tag mapping needed):
 
@@ -98,31 +99,23 @@ Some URIs include a `.git` suffix (e.g., `https://github.com/apache/commons-code
 - **Never guess tag patterns.** Only add `tagMapping` when the user provides the pattern or it has been verified against actual tags in the repository.
 - **Verify when possible.** When adding entries, check that the repository URL is valid. When adding tag mappings, verify the pattern matches actual tags in the repo.
 
-## Open issues
+### Entry with legacy repositories
 
-### Multiple URI support ([#5](https://github.com/project-ncl/jvm-build-data/issues/5))
-
-The current format supports a single `uri` per entry. This is a problem when:
-
-- A project moves repositories (e.g., `spring-data-r2dbc` was absorbed into `spring-data-relational`)
-- Multiple repositories represent the same groupId
-
-In these cases, older versions live in one repo and newer versions in another, but only one can be tracked today.
-
-The proposed solution is to extend the format so that `uri` can also be a map keyed by URL, with `tagMapping` as a child of each URI:
+When a project has moved between repositories, use `legacyRepos` to list the previous repositories. The primary `uri` points to the current repository, and each legacy repo entry has its own `type`, `uri`, and optional `tagMapping`:
 
 ```yaml
 ---
-type: "git"
-uri:
-  "https://github.com/spring-projects/spring-data-r2dbc":
+type: git
+uri: https://github.com/example/repo.git
+tagMapping:
+  - pattern: "(.+)"
+    tag: "v$1"
+legacyRepos:
+  - type: git
+    uri: https://github.com/example/old-repo.git
     tagMapping:
-      - pattern: 1\.(\d+)\.(\d+)
-        tag: v1.$1.$2
-  "https://github.com/spring-projects/spring-data-relational":
-    tagMapping:
-      - pattern: 3\.(\d+)\.(\d+)
-        tag: v3.$1.$2
+      - pattern: "(.+)"
+        tag: "release-$1"
 ```
 
-The simple single-URI format would remain unchanged and fully supported. This design is not yet finalized — the consumer (build system) would need to be updated to handle both formats.
+This is supported by the consumer's `ScmInfo.legacyRepos` field. The build system checks legacy repositories when a version's tag is not found in the primary repository.
