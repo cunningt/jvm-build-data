@@ -1,0 +1,6 @@
+---
+type: "git"
+uri: "https://github.com/nco/antlr2"
+tagMapping:
+  - pattern: 2.7.7
+    tag: antlr2-2.7.7-1

@@ -1,3 +1,6 @@
 ---
 type: "git"
 uri: "https://github.com/couchbase/couchbase-jvm-clients"
+tagMapping:
+  - pattern: 1.11.6
+    tag: hopper-sr-6

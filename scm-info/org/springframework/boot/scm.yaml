@@ -1,0 +1,6 @@
+---
+type: "git"
+uri: "https://github.com/spring-projects/spring-boot"
+tagMapping:
+  - pattern: (.*)
+    tag: v$1
